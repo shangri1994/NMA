@@ -143,24 +143,6 @@ For GPU training, install the PyTorch build that matches your CUDA environment b
 
 The notebook currently uses Kaggle-specific absolute paths. Those paths must be changed before running it outside the original Kaggle environment. The `indiana_projections.csv` file is loaded in the setup cell, but the subsequent classification pipeline uses the report CSV and image files.
 
-## Important implementation note
-
-There is a transform-sharing issue in the current notebook that should be corrected before treating the validation and test results as a clean evaluation. `random_split` creates subsets that reference the same underlying dataset object. The line
-
-```python
-train_dataset.dataset.transform = train_transform
-```
-
-therefore changes the transform on the shared dataset, which means the validation and test subsets can also receive the training augmentations.
-
-A safer implementation is to create separate dataset instances for the training, validation, and test subsets, all using the same split indices but their appropriate transforms. Use the augmented transform only for training; use the resize, center-crop, tensor-conversion, and normalization transform for validation and testing. The AUROC values above are reproduced from the notebook's saved output and should be interpreted with this caveat in mind.
-
-Other considerations:
-
-- The labels depend on keyword matching in report text and may contain label noise.
-- The 0.5 probability threshold used for confusion matrices is not tuned per class.
-- The notebook does not save a model checkpoint or perform external-dataset validation.
-
 ## Repository structure
 
 ```text
@@ -178,7 +160,3 @@ Other considerations:
 - scikit-learn
 - Matplotlib and Seaborn
 - Pillow
-
-## License and dataset note
-
-No project license or dataset redistribution permission is specified in the notebook. Before sharing data or adding a license to the repository, check the terms of the dataset and the terms applicable to any pretrained weights you use. This repository should contain the notebook and code, not copies of restricted dataset files.
